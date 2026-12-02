@@ -1,6 +1,6 @@
 # Configuration
 
-Resolve defaults, local `config.get('agent')`, then database-backed `config.query({type:'agent', organization_id:server.organization_id, server:server.host, cluster:server.cluster_id}, server.crud)`. Merge using CoCreate Utils dot-notation semantics. Preserve foundational tools and instructions. Expose the resolved object as `server.agent.config`. Default inactivity is 300000 ms; context is an array of strings; tools is an array of definitions. Global mutation is configuration-managed.
+Resolve defaults, local `config.get('agent')`, then database-backed `config.query({type:'agent', organizationId:server.organizationId, server:server.host, cluster:server.cluster_id}, server.crud)`. Merge using CoCreate Utils dot-notation semantics. Preserve foundational tools and instructions. Expose the resolved object as `server.agent.config`. Default inactivity is 300000 ms; context is an array of strings; tools is an array of definitions. Global mutation is configuration-managed.
 
 Database configuration example:
 ```js

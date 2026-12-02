@@ -551,7 +551,7 @@ Instead, it delegates inference to CoCreate Workflow.
 ```js
 await server.workflow.execute({
     method: 'workflow.agent',
-    organization_id: payload.organization_id,
+    organizationId: payload.organizationId,
     host: payload.host,
     agent: [payload]
 });
@@ -599,9 +599,9 @@ The payload carries conversation identifiers, execution state, context, tools, m
 
 ```js
 {
-    organization_id,
+    organizationId,
     host,
-    user_id,
+    userId,
     model_id,
     conversation_id,
     agent: {
@@ -957,9 +957,9 @@ server.agent
 
 | Parameter | Description |
 |---|---|
-| `organization_id` | Trusted organization identifier. |
+| `organizationId` | Trusted organization identifier. |
 | `host` | Trusted application or host identifier. |
-| `user_id` | Authenticated user identifier. |
+| `userId` | Authenticated user identifier. |
 | `model_id` | Associated model configuration. |
 | `conversation_id` | Associated conversation. |
 | `context_id` | Active conversation context. |

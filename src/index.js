@@ -159,7 +159,7 @@ async function init(server) {
 
     const dbConfig = await config.query({
         type: 'agent',
-        organization_id: server.organization_id,
+        organizationId: server.organizationId,
         server: server.host,
         cluster: server.cluster_id
     }, server.db);
@@ -184,9 +184,9 @@ async function init(server) {
 
     function identity(payload) {
         return {
-            organization_id: payload.organization_id,
+            organizationId: payload.organizationId,
             host: payload.host,
-            user_id: payload.user_id,
+            userId: payload.userId,
             apikey: payload.apikey
         };
     }
@@ -227,7 +227,7 @@ async function init(server) {
 
         operation = await server.authorize.request(
             operation,
-            payload.user_id
+            payload.userId
         );
 
         const response = await server.db.execute(operation);
@@ -289,7 +289,7 @@ async function init(server) {
             payload.conversation_id
         ) {
             query.conversation_id = payload.conversation_id;
-            query.user_id = payload.user_id;
+            query.userId = payload.userId;
 
             if (type === 'context') {
                 if (!payload.context_id)
@@ -525,7 +525,7 @@ async function init(server) {
                 {
                     model_id: payload.model_id,
                     conversation_id: payload.conversation_id,
-                    user_id: payload.user_id,
+                    userId: payload.userId,
                     active: true
                 }
             );
@@ -551,7 +551,7 @@ async function init(server) {
                     object: {
                         model_id: payload.model_id,
                         conversation_id: payload.conversation_id,
-                        user_id: payload.user_id,
+                        userId: payload.userId,
                         active: true,
                         context: []
                     }
@@ -585,7 +585,7 @@ async function init(server) {
                 'messages',
                 {
                     ...scope(payload),
-                    user_id: payload.user_id
+                    userId: payload.userId
                 },
                 {
                     sort: [
@@ -609,7 +609,7 @@ async function init(server) {
             const object = {
                 ...payload.agent.message,
                 ...scope(payload),
-                user_id: payload.user_id
+                userId: payload.userId
             };
 
             delete object.uuid;
@@ -663,7 +663,7 @@ async function init(server) {
 
         const response = await server.workflow.execute({
             method: 'workflow.agent',
-            organization_id: payload.organization_id,
+            organizationId: payload.organizationId,
             host: payload.host,
             agent: [payload]
         });
@@ -831,7 +831,7 @@ async function init(server) {
                                 operation =
                                     await server.authorize.request(
                                         operation,
-                                        trustedIdentity.user_id
+                                        trustedIdentity.userId
                                     );
 
                                 const operationScope = {
@@ -866,7 +866,7 @@ async function init(server) {
                                         ...operationScope,
                                         ...trustedScope,
                                         ...trustedIdentity
-                                    }, trustedIdentity.user_id);
+                                    }, trustedIdentity.userId);
 
                                 delete operation.apikey;
 

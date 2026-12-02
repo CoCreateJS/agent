@@ -1,6 +1,6 @@
 # Normalized payload
 
-Trusted envelope: organization_id, host, user_id, optional internal credentials, model_id, optional conversation_id/context_id. Credentials never enter inference or returned tool data. Lifecycle primitives mutate the original payload except pending snapshots.
+Trusted envelope: organizationId, host, userId, optional internal credentials, model_id, optional conversation_id/context_id. Credentials never enter inference or returned tool data. Lifecycle primitives mutate the original payload except pending snapshots.
 
 ```js
 {agent:{message:{role:'user',content:'Discover capabilities.'}}}
