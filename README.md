@@ -549,7 +549,7 @@ CoCreate Agent does not directly implement provider-specific AI communication.
 Instead, it delegates inference to CoCreate Workflow.
 
 ```js
-await server.workflow.run({
+await server.workflow.execute({
     method: 'workflow.agent',
     organization_id: payload.organization_id,
     host: payload.host,

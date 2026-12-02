@@ -5,6 +5,8 @@ import {
     uuid
 } from '@cocreate/utils';
 
+const legacyContextId = Symbol("legacyContextId");
+
 const defaults = {
     inactivity: 300000,
 
@@ -160,7 +162,7 @@ async function init(server) {
         organization_id: server.organization_id,
         server: server.host,
         cluster: server.cluster_id
-    }, server.crud);
+    }, server.db);
 
     if (sysConfig)
         dotNotationToObject(sysConfig, agentConfig);
@@ -228,7 +230,7 @@ async function init(server) {
             payload.user_id
         );
 
-        const response = await server.crud.send(operation);
+        const response = await server.db.execute(operation);
 
         if (response?.error?.length)
             throw new Error(response.error.join(', '));
@@ -331,11 +333,11 @@ async function init(server) {
                         ...conversationQuery,
                         $or: [
                             {
-                                _id: context_id,
+                                uuid: context_id,
                                 active: true
                             },
                             {
-                                context_id
+                                context_id: { $in: [context_id, payload[legacyContextId]].filter(Boolean) }
                             }
                         ]
                     }
@@ -531,7 +533,8 @@ async function init(server) {
             if (contexts.length !== 1)
                 throw new Error('Conversation not found or invalid.');
 
-            payload.context_id = contexts[0]._id;
+            payload.context_id = contexts[0].uuid;
+            payload[legacyContextId] = contexts[0]._id;
 
         } else {
             // The conversation identifier is needed before
@@ -563,10 +566,10 @@ async function init(server) {
                 ? data[0]
                 : data;
 
-            if (!object?._id)
+            if (!object?.uuid)
                 throw new Error('Context creation did not return an identifier.');
 
-            payload.context_id = object._id;
+            payload.context_id = object.uuid;
         }
 
         return payload;
@@ -587,7 +590,7 @@ async function init(server) {
                 {
                     sort: [
                         {
-                            key: '_id',
+                            key: 'uuid',
                             direction: 'asc'
                         }
                     ]
@@ -609,7 +612,7 @@ async function init(server) {
                 user_id: payload.user_id
             };
 
-            delete object._id;
+            delete object.uuid;
 
             const response = await crud(
                 payload,
@@ -625,7 +628,7 @@ async function init(server) {
                 ? data[0]
                 : data;
 
-            if (!message?._id)
+            if (!message?.uuid)
                 throw new Error('Message creation did not return an identifier.');
 
             payload.agent.message = message;
@@ -658,7 +661,7 @@ async function init(server) {
 
         delete payload.agent.message;
 
-        const response = await server.workflow.run({
+        const response = await server.workflow.execute({
             method: 'workflow.agent',
             organization_id: payload.organization_id,
             host: payload.host,
