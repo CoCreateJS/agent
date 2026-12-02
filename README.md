@@ -243,7 +243,7 @@ A tool definition contains descriptive information, an execution path, an author
     name: 'readObjects',
     description: 'Retrieve objects from an array.',
     path: 'crud.send',
-    method: 'object.read',
+    method: 'db.object.read',
     parameters: {
         type: 'object',
         properties: {
@@ -332,7 +332,7 @@ await server.agent.tools.upsert({
     tool: {
         description: 'Retrieve objects from an array.',
         path: 'crud.send',
-        method: 'object.read',
+        method: 'db.object.read',
         parameters: {
             type: 'object',
             properties: {
@@ -527,7 +527,7 @@ await server.agent.execute({
                 id: 'call-1',
                 path: 'crud.send',
                 arguments: {
-                    method: 'object.read',
+                    method: 'db.object.read',
                     storage: 'application',
                     database: 'website',
                     array: 'components'
@@ -639,7 +639,7 @@ The payload carries conversation identifiers, execution state, context, tools, m
                 id: 'call-1',
                 path: 'crud.send',
                 arguments: {
-                    method: 'object.read',
+                    method: 'db.object.read',
                     storage: 'application',
                     database: 'website',
                     array: 'components'
