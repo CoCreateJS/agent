@@ -236,14 +236,14 @@ Conversation context can evolve independently of the original message history.
 
 Tools describe capabilities that an agent can execute through the runtime.
 
-A tool definition contains descriptive information, an execution path, an authorization method, and a parameter schema.
+A tool definition contains descriptive information, an execution path, an authorized execute operation, and a parameter schema.
 
 ```js
 {
     name: 'readObjects',
     description: 'Retrieve objects from an array.',
     path: 'crud.send',
-    method: 'db.object.read',
+    execute: 'db.object.read',
     parameters: {
         type: 'object',
         properties: {
@@ -274,7 +274,7 @@ A tool definition contains descriptive information, an execution path, an author
 | `name` | Unique tool name within its scope. |
 | `description` | Explains the capability and its intended usage. |
 | `path` | Dot-notation path to a runtime capability. |
-| `method` | Operation identifier used for authorization. |
+| `execute` | Operation identifier used for authorization. |
 | `parameters` | JSON Schema describing accepted arguments. |
 
 Tool definitions are declarative and independent of individual AI providers.
@@ -332,7 +332,7 @@ await server.agent.tools.upsert({
     tool: {
         description: 'Retrieve objects from an array.',
         path: 'crud.send',
-        method: 'db.object.read',
+        execute: 'db.object.read',
         parameters: {
             type: 'object',
             properties: {
@@ -527,7 +527,7 @@ await server.agent.execute({
                 id: 'call-1',
                 path: 'crud.send',
                 arguments: {
-                    method: 'db.object.read',
+                    execute: 'db.object.read',
                     storage: 'application',
                     database: 'website',
                     array: 'components'
@@ -550,7 +550,7 @@ Instead, it delegates inference to CoCreate Workflow.
 
 ```js
 await server.workflow.execute({
-    method: 'workflow.agent',
+    execute: 'workflow.agent',
     organizationId: payload.organizationId,
     host: payload.host,
     agent: [payload]
@@ -639,7 +639,7 @@ The payload carries conversation identifiers, execution state, context, tools, m
                 id: 'call-1',
                 path: 'crud.send',
                 arguments: {
-                    method: 'db.object.read',
+                    execute: 'db.object.read',
                     storage: 'application',
                     database: 'website',
                     array: 'components'

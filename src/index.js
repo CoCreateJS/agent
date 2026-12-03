@@ -23,7 +23,7 @@ const defaults = {
         {
             name: 'introspect',
             path: 'agent.introspect',
-            method: 'agent.introspect',
+            execute: 'agent.introspect',
             description: 'Discover server capabilities using dot notation.',
             parameters: {
                 type: 'object',
@@ -35,7 +35,7 @@ const defaults = {
         {
             name: 'readTools',
             path: 'agent.tools.read',
-            method: 'agent.tools.read',
+            execute: 'agent.tools.read',
             description: 'Retrieve global, model and conversation tools. Optionally select a scope.',
             parameters: {
                 type: 'object',
@@ -50,7 +50,7 @@ const defaults = {
         {
             name: 'upsertTool',
             path: 'agent.tools.upsert',
-            method: 'agent.tools.upsert',
+            execute: 'agent.tools.upsert',
             description: 'Create or improve a reusable tool. Use model scope for reusable capabilities and conversation scope for conversation-specific capabilities.',
             parameters: {
                 type: 'object',
@@ -65,13 +65,13 @@ const defaults = {
                         properties: {
                             description: { type: 'string' },
                             path: { type: 'string' },
-                            method: { type: 'string' },
+                            execute: { type: 'string' },
                             parameters: { type: 'object' }
                         },
                         required: [
                             'description',
                             'path',
-                            'method',
+                            'execute',
                             'parameters'
                         ]
                     }
@@ -82,7 +82,7 @@ const defaults = {
         {
             name: 'deleteTool',
             path: 'agent.tools.delete',
-            method: 'agent.tools.delete',
+            execute: 'agent.tools.delete',
             description: 'Delete a tool from model or conversation scope.',
             parameters: {
                 type: 'object',
@@ -99,7 +99,7 @@ const defaults = {
         {
             name: 'readContext',
             path: 'agent.context.read',
-            method: 'agent.context.read',
+            execute: 'agent.context.read',
             description: 'Retrieve global, model and conversation context. Optionally select a scope.',
             parameters: {
                 type: 'object',
@@ -114,7 +114,7 @@ const defaults = {
         {
             name: 'upsertContext',
             path: 'agent.context.upsert',
-            method: 'agent.context.upsert',
+            execute: 'agent.context.upsert',
             description: 'Preserve or refine knowledge. Use model scope for reusable knowledge and conversation scope for conversation-specific knowledge.',
             parameters: {
                 type: 'object',
@@ -135,7 +135,7 @@ const defaults = {
         {
             name: 'deleteContext',
             path: 'agent.context.delete',
-            method: 'agent.context.delete',
+            execute: 'agent.context.delete',
             description: 'Remove outdated or unnecessary model or conversation context.',
             parameters: {
                 type: 'object',
@@ -222,7 +222,7 @@ async function init(server) {
             storage: 'agent',
             database,
             array,
-            method: `object.${method}`
+            execute: `object.${method}`
         };
 
         operation = await server.authorize.request(
@@ -428,7 +428,7 @@ async function init(server) {
                     if (
                         !value?.description ||
                         !value.path ||
-                        !value.method ||
+                        !value.execute ||
                         !value.parameters
                     )
                         throw new Error('Invalid tool definition.');
@@ -436,7 +436,7 @@ async function init(server) {
                     value = {
                         description: value.description,
                         path: value.path,
-                        method: value.method,
+                        execute: value.execute,
                         parameters: value.parameters
                     };
 
@@ -662,7 +662,7 @@ async function init(server) {
         delete payload.agent.message;
 
         const response = await server.workflow.execute({
-            method: 'workflow.agent',
+            execute: 'workflow.agent',
             organizationId: payload.organizationId,
             host: payload.host,
             agent: [payload]
@@ -811,7 +811,7 @@ async function init(server) {
                                 const definition = definitions.find(tool =>
                                     (call.name && tool.name === call.name) ||
                                     (!call.name && tool.path === call.path &&
-                                        (!call.arguments?.method || tool.method === call.arguments.method))
+                                        (!call.arguments?.execute || tool.execute === call.arguments.execute))
                                 );
 
                                 if (!definition)
@@ -819,7 +819,7 @@ async function init(server) {
 
                                 let operation = {
                                     ...call.arguments,
-                                    method: definition.method,
+                                    execute: definition.execute,
                                     ...trustedScope,
                                     ...trustedIdentity
                                 };
@@ -835,7 +835,7 @@ async function init(server) {
                                     );
 
                                 const operationScope = {
-                                    method: operation.method,
+                                    execute: operation.execute,
                                     storage: operation.storage,
                                     database: operation.database,
                                     array: operation.array,
