@@ -1,5 +1,4 @@
 
-import config from '@cocreate/config';
 import {
     dotNotationToObject,
     uuid
@@ -155,14 +154,9 @@ const defaults = {
 async function init(server) {
     const agentConfig = structuredClone(defaults);
 
-    const sysConfig = config.get('agent');
+    const sysConfig = server.config.get('agent');
 
-    const dbConfig = await config.query({
-        type: 'agent',
-        organizationId: server.organizationId,
-        server: server.host,
-        cluster: server.cluster_id
-    }, server.db);
+    const dbConfig = await server.config.query('agent');
 
     if (sysConfig)
         dotNotationToObject(sysConfig, agentConfig);
@@ -665,7 +659,7 @@ async function init(server) {
             execute: 'workflow.agent',
             organizationId: payload.organizationId,
             host: payload.host,
-            agent: [payload]
+            workflow: [payload]
         });
 
         if (response?.error?.length)
@@ -840,7 +834,6 @@ async function init(server) {
                                     database: operation.database,
                                     array: operation.array,
                                     index: operation.index,
-                                    api: operation.api,
                                     endpoint: operation.endpoint
                                 };
 
@@ -849,7 +842,7 @@ async function init(server) {
                                         [`$server.${definition.path}`]:
                                             operation
                                     },
-                                    sandbox: { server }
+                                    payload: operation
                                 });
 
                                 if (

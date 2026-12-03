@@ -12,6 +12,5 @@
   "homepage": "https://CoCreateJS.com/docs/agent",
   "publishConfig": { "access": "public" },
   "author": "CoCreate LLC",
-  "license": "AGPL-3.0",
-  "dependencies": { "@cocreate/config": "^2.0.2", "@cocreate/utils": "^2.0.2" }
+  "license": "AGPL-3.0"
 }
