@@ -1,3 +1,20 @@
+# [2.0.0](https://github.com/CoCreateJS/agent/compare/v1.0.0...v2.0.0) (2026-12-04)
+
+
+* feat!: use camelCase identity fields ([a2b950a](https://github.com/CoCreateJS/agent/commit/a2b950accdd0c29d495b5026fb395d191662770c))
+
+
+### Bug Fixes
+
+* align CRUD methods with DB namespace ([611eb61](https://github.com/CoCreateJS/agent/commit/611eb61abac07e1988860cd5d4e91b0ad360297c))
+* standardize execute database payloads ([b962ced](https://github.com/CoCreateJS/agent/commit/b962ceda3a46b869ed259ef3ecc0a90c3d791e15))
+* update workflow and evaluator references ([6d01847](https://github.com/CoCreateJS/agent/commit/6d0184705aa5d2fac670af9c6f8f4294e54092f2))
+
+
+### BREAKING CHANGES
+
+* Replace organization_id and user_id contracts with organizationId and userId.
+
 # 1.0.0 (2026-11-24)
 
 
