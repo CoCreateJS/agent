@@ -47,3 +47,11 @@ The architecture should be evaluated using cross-host tool reuse, authorization 
 ## Conclusion
 
 Intelligence need not be exclusively bound to the model performing reasoning. It can also exist within the environment where reasoning is applied, as discoverable, reusable and refinable knowledge and capabilities. CoCreate Agent provides the intended distributed runtime abstraction for that separation while preserving user control.
+
+## 10. Isomorphic execution and asynchronous tools
+
+Agent's Node and browser entry points share path resolution, introspection and normalization primitives. The server runtime is the initialized server object; the browser runtime is `window`. A server may address a connected client by its CoCreate client and frame identifiers, with trusted identity, operation authorization and response correlation retained across the request. Browser execution reuses the CoCreate Socket and Evaluate interfaces rather than defining a separate transport or AST format.
+
+Calls remain a flat list: independent operations can run concurrently, while dependent steps belong in Evaluate or Workflow. Calls default to awaiting results. `await: false` makes an initiated operation return a call-ID acknowledgment and sends its eventual result or error into the active native continuation. External inference hosts retain their inference loop; independent execution exposes an optional completion callback. Pending work lives in process memory and can return a pending response after inactivity; it does not promise durable delivery or restart recovery.
+
+Browser introspection includes permitted inherited interfaces and avoids evaluating getters. DOM results can be narrowed progressively and normalize elements to HTML and collections to arrays. Explicit Evaluate return values support selective retrieval; output limits mark truncation. CoCreate declarative markup can activate existing observer-managed behaviors, and source attributes can connect rendered components to files, but source edits, observer behavior and refresh techniques must be validated in the target application.

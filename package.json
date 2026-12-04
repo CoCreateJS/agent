@@ -2,15 +2,42 @@
   "name": "@cocreate/agent",
   "version": "0.0.0",
   "description": "Self-evolving agentic distributed runtime for CoCreate Server.",
-  "keywords": ["cocreate", "agent", "agents", "server", "integration"],
+  "keywords": [
+    "cocreate",
+    "agent",
+    "agents",
+    "server",
+    "integration"
+  ],
   "type": "module",
-  "main": "./src/index.js",
-  "exports": { ".": "./src/index.js", "./agent": "./src/index.js" },
-  "scripts": { "test": "node --test" },
-  "repository": { "type": "git", "url": "git+https://github.com/CoCreateJS/agent.git" },
-  "bugs": { "url": "https://github.com/CoCreateJS/agent/issues" },
+  "main": "./src/server.js",
+  "exports": {
+    ".": {
+      "node": "./src/server.js",
+      "browser": "./src/client.js",
+      "default": "./src/server.js"
+    },
+    "./core": "./src/core.js",
+    "./agent": "./src/server.js"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/CoCreateJS/agent.git"
+  },
+  "bugs": {
+    "url": "https://github.com/CoCreateJS/agent/issues"
+  },
   "homepage": "https://CoCreateJS.com/docs/agent",
-  "publishConfig": { "access": "public" },
+  "publishConfig": {
+    "access": "public"
+  },
   "author": "CoCreate LLC",
-  "license": "AGPL-3.0"
+  "license": "AGPL-3.0",
+  "browser": "./src/client.js",
+  "dependencies": {
+    "@cocreate/evaluate": "^2.0.0"
+  }
 }

@@ -15,3 +15,5 @@ Target contracts for the self-evolving agentic distributed runtime. These docume
 - [MCP integration](mcp-integration.md)
 - [Authorization](authorization.md)
 - [Distributed runtime](distributed-runtime.md)
+
+- [Isomorphic runtime](isomorphic-runtime.md)

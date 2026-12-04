@@ -1075,3 +1075,21 @@ CoCreate Agent helps people **discover what is possible, build the experiences a
 
 *Discover what's possible. Build what matters. Evolve agentically.*
 
+
+## Isomorphic runtime execution
+
+The package now provides conditional Node and browser entry points and a shared `src/core.js` for safe dotted-path resolution, introspection, execution and result normalization. The default import remains the Agent object; initialize the browser implementation with the CoCreate client runtime:
+
+```js
+import Agent from '@cocreate/agent';
+
+const browserAgent = await Agent.init(window.CoCreate);
+```
+
+On the server, `Agent.init(server)` uses the initialized server object as its runtime. Browser calls use `window`; the client Agent is registered as `CoCreate.agent` and listens for `agent.runtime.execute`. A targeted server tool call can set `runtime: "client"` with a `clientId` and optional `frameId`; the target and operation remain subject to authorization. Browser responses carry execution, call and conversation correlation fields. The server rejects results whose client or trusted organization/user identity does not match the pending request.
+
+Introspection reports own and inherited data properties and methods without invoking getters. Execution preserves the resolved method receiver. DOM elements normalize to HTML, DOM collections to arrays, promises resolve before normalization, and oversized results return an explicit `{ data, truncated, originalBytes }` value. Evaluate AST calls use the existing CoCreate Evaluate implementation, while independent calls remain a flat `agent.calls` list.
+
+Each call defaults to awaited execution. `await: false` returns `{ callId, status: "running" }` and records the eventual completion or error by call ID; native Agent cycles feed settled results into their continuation. Independent `agent.execute()` callers can receive completions through its optional second callback argument. These in-memory continuations are bounded by the configured inactivity period and are not durable jobs.
+
+Discovery and execution require the runtime's authorization layer. Browser security boundaries, cross-origin iframe restrictions, unavailable clients and authorization failures remain in force. Declarative CoCreate HTML and existing CRUD, observer, Evaluate and Workflow capabilities should be preferred when they express the requested operation; use imperative execution only when needed and return only the DOM details required by the task.
