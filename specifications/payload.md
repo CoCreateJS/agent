@@ -5,7 +5,7 @@ Trusted envelope: organizationId, host, userId, optional internal credentials, m
 ```js
 {agent:{message:{role:'user',content:'Discover capabilities.'}}}
 {agent:{context:[],tools:[],messages:[]}}
-{agent:{calls:[{id:'call-1',path:'crud.send',arguments:{execute:'db.object.read'}}],state:{}}}
+{agent:{calls:[{id:'call-1',path:'db.execute',arguments:{execute:'db.object.read'}}],state:{}}}
 {agent:{results:[{callId:'call-1',data:[],error:[]}],state:{}}}
 {agentStatus:'completed',agent:{message:{role:'assistant',content:'Complete.'}}}
 ```
