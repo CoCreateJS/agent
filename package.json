@@ -1,6 +1,6 @@
 {
   "name": "@cocreate/agent",
-  "version": "1.0.0",
+  "version": "0.0.0",
   "description": "Self-evolving agentic distributed runtime for CoCreate Server.",
   "keywords": [
     "cocreate",
@@ -10,10 +10,15 @@
     "integration"
   ],
   "type": "module",
-  "main": "./src/index.js",
+  "main": "./src/server.js",
   "exports": {
-    ".": "./src/index.js",
-    "./agent": "./src/index.js"
+    ".": {
+      "node": "./src/server.js",
+      "browser": "./src/client.js",
+      "default": "./src/server.js"
+    },
+    "./core": "./src/core.js",
+    "./agent": "./src/server.js"
   },
   "scripts": {
     "test": "node --test"
@@ -31,8 +36,10 @@
   },
   "author": "CoCreate LLC",
   "license": "AGPL-3.0",
+  "browser": "./src/client.js",
   "dependencies": {
     "@cocreate/config": "^2.0.2",
-    "@cocreate/utils": "^2.0.2"
+    "@cocreate/utils": "^2.0.2",
+    "@cocreate/evaluate": "^2.0.0"
   }
 }

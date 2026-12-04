@@ -236,14 +236,14 @@ Conversation context can evolve independently of the original message history.
 
 Tools describe capabilities that an agent can execute through the runtime.
 
-A tool definition contains descriptive information, an execution path, an authorization method, and a parameter schema.
+A tool definition contains descriptive information, an execution path, an authorized execute operation, and a parameter schema.
 
 ```js
 {
     name: 'readObjects',
     description: 'Retrieve objects from an array.',
-    path: 'crud.send',
-    method: 'object.read',
+    path: 'db.execute',
+    execute: 'db.object.read',
     parameters: {
         type: 'object',
         properties: {
@@ -274,7 +274,7 @@ A tool definition contains descriptive information, an execution path, an author
 | `name` | Unique tool name within its scope. |
 | `description` | Explains the capability and its intended usage. |
 | `path` | Dot-notation path to a runtime capability. |
-| `method` | Operation identifier used for authorization. |
+| `execute` | Operation identifier used for authorization. |
 | `parameters` | JSON Schema describing accepted arguments. |
 
 Tool definitions are declarative and independent of individual AI providers.
@@ -331,8 +331,8 @@ await server.agent.tools.upsert({
     name: 'readObjects',
     tool: {
         description: 'Retrieve objects from an array.',
-        path: 'crud.send',
-        method: 'object.read',
+        path: 'db.execute',
+        execute: 'db.object.read',
         parameters: {
             type: 'object',
             properties: {
@@ -525,9 +525,9 @@ await server.agent.execute({
         calls: [
             {
                 id: 'call-1',
-                path: 'crud.send',
+                path: 'db.execute',
                 arguments: {
-                    method: 'object.read',
+                    execute: 'db.object.read',
                     storage: 'application',
                     database: 'website',
                     array: 'components'
@@ -549,9 +549,9 @@ CoCreate Agent does not directly implement provider-specific AI communication.
 Instead, it delegates inference to CoCreate Workflow.
 
 ```js
-await server.workflow.run({
-    method: 'workflow.agent',
-    organization_id: payload.organization_id,
+await server.workflow.execute({
+    execute: 'workflow.agent',
+    organizationId: payload.organizationId,
     host: payload.host,
     agent: [payload]
 });
@@ -599,9 +599,9 @@ The payload carries conversation identifiers, execution state, context, tools, m
 
 ```js
 {
-    organization_id,
+    organizationId,
     host,
-    user_id,
+    userId,
     model_id,
     conversation_id,
     agent: {
@@ -637,9 +637,9 @@ The payload carries conversation identifiers, execution state, context, tools, m
         calls: [
             {
                 id: 'call-1',
-                path: 'crud.send',
+                path: 'db.execute',
                 arguments: {
-                    method: 'object.read',
+                    execute: 'db.object.read',
                     storage: 'application',
                     database: 'website',
                     array: 'components'
@@ -957,9 +957,9 @@ server.agent
 
 | Parameter | Description |
 |---|---|
-| `organization_id` | Trusted organization identifier. |
+| `organizationId` | Trusted organization identifier. |
 | `host` | Trusted application or host identifier. |
-| `user_id` | Authenticated user identifier. |
+| `userId` | Authenticated user identifier. |
 | `model_id` | Associated model configuration. |
 | `conversation_id` | Associated conversation. |
 | `context_id` | Active conversation context. |
@@ -1075,3 +1075,21 @@ CoCreate Agent helps people **discover what is possible, build the experiences a
 
 *Discover what's possible. Build what matters. Evolve agentically.*
 
+
+## Isomorphic runtime execution
+
+The package now provides conditional Node and browser entry points and a shared `src/core.js` for safe dotted-path resolution, introspection, execution and result normalization. The default import remains the Agent object; initialize the browser implementation with the CoCreate client runtime:
+
+```js
+import Agent from '@cocreate/agent';
+
+const browserAgent = await Agent.init(window.CoCreate);
+```
+
+On the server, `Agent.init(server)` uses the initialized server object as its runtime. Browser calls use `window`; the client Agent is registered as `CoCreate.agent` and listens for `agent.runtime.execute`. A targeted server tool call can set `runtime: "client"` with a `clientId` and optional `frameId`; the target and operation remain subject to authorization. Browser responses carry execution, call and conversation correlation fields. The server rejects results whose client or trusted organization/user identity does not match the pending request.
+
+Introspection reports own and inherited data properties and methods without invoking getters. Execution preserves the resolved method receiver. DOM elements normalize to HTML, DOM collections to arrays, promises resolve before normalization, and oversized results return an explicit `{ data, truncated, originalBytes }` value. Evaluate AST calls use the existing CoCreate Evaluate implementation, while independent calls remain a flat `agent.calls` list.
+
+Each call defaults to awaited execution. `await: false` returns `{ callId, status: "running" }` and records the eventual completion or error by call ID; native Agent cycles feed settled results into their continuation. Independent `agent.execute()` callers can receive completions through its optional second callback argument. These in-memory continuations are bounded by the configured inactivity period and are not durable jobs.
+
+Discovery and execution require the runtime's authorization layer. Browser security boundaries, cross-origin iframe restrictions, unavailable clients and authorization failures remain in force. Declarative CoCreate HTML and existing CRUD, observer, Evaluate and Workflow capabilities should be preferred when they express the requested operation; use imperative execution only when needed and return only the DOM details required by the task.
