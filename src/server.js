@@ -733,17 +733,17 @@ async function init(server) {
             execute: 'workflow.agent',
             organizationId: payload.organizationId,
             host: payload.host,
-            workflow: [payload]
+            agent: [payload]
         });
 
         if (response?.error?.length)
             throw new Error(response.error.join(', '));
 
-        if (response?.data?.agent)
-            Object.assign(payload.agent, response.data.agent);
+        if (response?.agent?.agent)
+            Object.assign(payload.agent, response.agent.agent);
 
-        if (response?.data?.provider)
-            payload.provider = response.data.provider;
+        if (response?.agent?.provider)
+            payload.provider = response.agent.provider;
 
         return payload;
     }
