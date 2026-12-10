@@ -1,6 +1,6 @@
 {
   "name": "@cocreate/agent",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "description": "Composable, data-driven, model-agnostic and self-evolving agentic runtime for autonomous AI agents. Combines persisted context and knowledge, dynamic tool discovery and authorized execution with workflows and distributed application capabilities through CoCreateServer.",
   "keywords": [
     "cocreatejs",
