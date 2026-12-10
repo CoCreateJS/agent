@@ -184,7 +184,7 @@ async function init(server) {
             organizationId: payload.organizationId,
             host: payload.host,
             userId: payload.userId,
-            apikey: payload.apikey
+            apiKey: payload.apiKey
         };
     }
 
