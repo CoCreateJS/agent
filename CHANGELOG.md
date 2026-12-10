@@ -1,3 +1,11 @@
+## [2.0.1](https://github.com/CoCreateJS/agent/compare/v2.0.0...v2.0.1) (2026-12-10)
+
+
+### Bug Fixes
+
+* align server request dispatch ([2c73502](https://github.com/CoCreateJS/agent/commit/2c73502af8712206891b301e1d370bee0e30f28f))
+* update dependencies and release automation ([0dfb7bc](https://github.com/CoCreateJS/agent/commit/0dfb7bc2d123a7ce30612574814faac5a9cbc7dd))
+
 # [2.0.0](https://github.com/CoCreateJS/agent/compare/v1.0.0...v2.0.0) (2026-12-04)
 
 
