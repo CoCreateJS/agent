@@ -53,8 +53,8 @@
   "license": "AGPL-3.0",
   "browser": "./src/client.js",
   "dependencies": {
-    "@cocreate/config": "^2.0.2",
-    "@cocreate/utils": "^2.0.2",
+    "@cocreate/config": "^3.0.0",
+    "@cocreate/utils": "^3.0.0",
     "@cocreate/evaluate": "^2.0.0"
   }
 }
