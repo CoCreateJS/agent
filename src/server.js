@@ -214,11 +214,12 @@ async function init(server) {
         let filtered = payload;
         try {
             delete payload.authorize;
-            filtered = await server.authorize.request({
+            const authPayload = {
                 ...request.authOperation, ...request.identity, ...request.scope, callId: request.callId,
                 data: payload.data, error: payload.error, status: payload.status
-            });
-            if (filtered.authorize !== true) throw new Error('Agent result is not authorized.');
+            };
+            if (!await server.authorize.request(authPayload)) throw new Error('Agent result is not authorized.');
+            filtered = authPayload;
         } catch (error) {
             filtered = { status: 'error', error: [error.message] };
         }
@@ -252,15 +253,16 @@ async function init(server) {
             request.timer.unref?.();
         });
         browserRequests.set(request.id, request);
-        Promise.resolve(server.authorize.request({
+        const authOperation = {
             ...trustedIdentity, ...trustedScope, action: 'execute', runtime: 'client', clientId, frameId,
             execute: operation.execute, path: operation.path || call.path || operation.execute
-        })).then(authorized => {
-            if (authorized.authorize !== true) throw new Error('Agent browser operation is not authorized.');
+        };
+        Promise.resolve(server.authorize.request(authOperation)).then(authorized => {
+            if (authorized !== true) throw new Error('Agent browser operation is not authorized.');
             return server.send({
                 ...trustedIdentity, ...trustedScope, clientId, frameId,
                 execute: 'agent.runtime.execute', uuid: request.id, executionId: request.id,
-                call: { id: call.id, path: operation.path || call.path || operation.execute, arguments: operation.arguments ?? call.arguments }
+                call: { id: call.id, path: authOperation.path, arguments: operation.arguments ?? call.arguments }
             });
         }).catch(error => {
             browserRequests.delete(request.id);
@@ -297,8 +299,7 @@ async function init(server) {
         };
         delete operation.authorize;
 
-        operation = await server.authorize.request(operation);
-        if (operation.authorize !== true) throw new Error('Agent operation is not authorized.');
+        if (!await server.authorize.request(operation)) throw new Error('Agent operation is not authorized.');
 
         const response = await server.db.execute(operation);
 
@@ -778,11 +779,11 @@ async function init(server) {
             return payload;
         }
         const runtime = server;
-        const authorized = await server.authorize.request({
+        const authPayload = {
             ...identity(payload), ...scope(payload), execute: 'agent.introspect', path: payload.path || '', action: 'introspect'
-        });
-        if (authorized.authorize !== true) throw new Error('Agent introspection is not authorized.');
-        payload.data = inspectRuntime(runtime, authorized.path);
+        };
+        if (!await server.authorize.request(authPayload)) throw new Error('Agent introspection is not authorized.');
+        payload.data = inspectRuntime(runtime, authPayload.path);
         return payload;
     }
 
@@ -867,8 +868,7 @@ async function init(server) {
                                 // actual AST target to the
                                 // authorized operation.
 
-                                operation = await server.authorize.request(operation);
-                                if (operation.authorize !== true) throw new Error('Agent operation is not authorized.');
+                                if (!await server.authorize.request(operation)) throw new Error('Agent operation is not authorized.');
 
                                 const operationScope = {
                                     execute: operation.execute,
@@ -892,11 +892,11 @@ async function init(server) {
                                     if (!result || typeof result !== 'object')
                                         throw new Error('Invalid operation response.');
                                     delete result.authorize;
-                                    result = await server.authorize.request({
+                                    const authResult = {
                                         ...result, ...operationScope, ...trustedScope, ...trustedIdentity
-                                    });
-                                    if (result.authorize !== true) throw new Error('Agent result is not authorized.');
-                                    return { callId: call.id, status: result.error?.length ? 'error' : 'completed', data: result.data, error: result.error };
+                                    };
+                                    if (!await server.authorize.request(authResult)) throw new Error('Agent result is not authorized.');
+                                    return { callId: call.id, status: authResult.error?.length ? 'error' : 'completed', data: authResult.data, error: authResult.error };
                                 })();
 
                                 if (call.await === false) {

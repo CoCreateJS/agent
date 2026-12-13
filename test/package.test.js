@@ -13,7 +13,7 @@ test('server introspection inspects initialized runtime and applies authorizatio
         label: 'runtime',
         nested: { value: 9 },
         config: { get: () => null, query: async () => null },
-        authorize: { request: async value => value }
+        authorize: { request: async () => true }
     };
     const agent = await Agent.init(server);
     const result = await agent.introspect({ path: 'nested', userId: 'u1' });
